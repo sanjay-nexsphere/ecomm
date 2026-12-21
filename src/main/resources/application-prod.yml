@@ -1,0 +1,184 @@
+# ============================================================================
+# Production profile (SPRING_PROFILES_ACTIVE=prod)
+#
+# Every value can be overridden with the environment variable shown in ${...}.
+# Defaults keep a local prod-profile run working against the local MySQL instance;
+# production deployments (deploy/docker-compose.prod.yml) must supply DB_*,
+# JWT_SECRET, APP_PUBLIC_URL, FRONTEND_URL, CORS_ALLOWED_ORIGINS and STORAGE_*.
+# ============================================================================
+
+server:
+  port: ${PORT:8080}
+  # Honour X-Forwarded-* headers from nginx so redirects/links use the public HTTPS origin.
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: smashpoint-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8&rewriteBatchedStatements=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: ${DB_DRIVER:com.mysql.cj.jdbc.Driver}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:100MB}
+      max-request-size: ${MAX_REQUEST_SIZE:200MB}
+  mvc:
+    problemdetails:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# Keep API docs off in production; use them only in development/staging.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:8081}
+
+  jwt:
+    # Must be at least 64 bytes for HS512. Generate with: openssl rand -hex 32
+    secret: ${JWT_SECRET}
+    expiry-hours: ${JWT_EXPIRY_HOURS:168}
+
+  otp:
+    # Never expose OTP codes in production responses.
+    expose-code: false
+    ttl-minutes: ${OTP_TTL_MINUTES:10}
+    resend-seconds: ${OTP_RESEND_SECONDS:60}
+
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://www.smashpoint.in,https://smashpoint.in}
+
+  payment:
+    provider: ${PAYMENT_PROVIDER:razorpay}
+    reservation-minutes: ${PAYMENT_RESERVATION_MINUTES:15}
+    mock-auto-capture-seconds: ${PAYMENT_MOCK_AUTO_CAPTURE_SECONDS:0}
+
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    api-base: ${RAZORPAY_API_BASE:https://api.razorpay.com/v1}
+
+  storage:
+    # s3     - AWS S3 (or S3-compatible MinIO/R2 via STORAGE_ENDPOINT)
+    # oracle - native Oracle Cloud Infrastructure Object Storage (OCI Java SDK)
+    # STORAGE_PROVIDER is required; local disk storage is not supported.
+    provider: ${STORAGE_PROVIDER:}
+    cdn-url: ${STORAGE_CDN_URL:}
+    bucket: ${STORAGE_BUCKET:ecommerce-product-list}
+    region: ${STORAGE_REGION:}
+    endpoint: ${STORAGE_ENDPOINT:}
+    access-key: ${STORAGE_ACCESS_KEY}
+    secret-key: ${STORAGE_SECRET_KEY}
+    key-prefix: ${STORAGE_KEY_PREFIX:products}
+    path-style-access: ${STORAGE_PATH_STYLE:false}
+    namespace: ${STORAGE_ORACLE_NAMESPACE:}
+    oracle-auth: ${STORAGE_ORACLE_AUTH:instance_principals}
+    oracle-config-file: ${STORAGE_ORACLE_CONFIG_FILE:}
+    oracle-profile: ${STORAGE_ORACLE_PROFILE:DEFAULT}
+    oracle-passphrase: ${STORAGE_ORACLE_PASSPHRASE:}
+    oracle-tenancy-ocid: ${STORAGE_ORACLE_TENANCY_OCID:}
+    oracle-user-ocid: ${STORAGE_ORACLE_USER_OCID:}
+    oracle-fingerprint: ${STORAGE_ORACLE_FINGERPRINT:}
+    oracle-private-key-path: ${STORAGE_ORACLE_PRIVATE_KEY_PATH:}
+    oracle-private-key: ${STORAGE_ORACLE_PRIVATE_KEY:}
+
+  seed:
+    # First boot only: seed demo catalogue/settings/accounts, then set false.
+    # Notification templates are seeded independently when missing.
+    enabled: ${SEED_ENABLED:false}
+
+  mail:
+    # SMTP is required for OTP and staff 2FA emails. With a blank MAIL_HOST,
+    # rendered emails are written to the API log instead of being delivered.
+    enabled: ${MAIL_ENABLED:true}
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:no-reply@smashpoint.in}
+    from-name: ${MAIL_FROM_NAME:SmashPoint}
+    starttls: ${MAIL_STARTTLS:true}
+    ssl: ${MAIL_SSL:false}
+    timeout-ms: ${MAIL_TIMEOUT_MS:10000}
+
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    general-per-minute: ${RATE_LIMIT_GENERAL_PER_MINUTE:300}
+    sensitive-per-minute: ${RATE_LIMIT_SENSITIVE_PER_MINUTE:30}
+
+  legal:
+    entity-name: ${LEGAL_ENTITY_NAME:SmashPoint Sports Private Limited}
+    grievance-officer: ${GRIEVANCE_OFFICER_NAME:Mr. Sanjay Ambatkar}
+    grievance-email: ${GRIEVANCE_OFFICER_EMAIL:sanjay.ambatkar@nexsphereinn.com}
+    grievance-phone: "${GRIEVANCE_OFFICER_PHONE:+91-9971632893}"
+
+  store-settings:
+    store-name: ${STORE_NAME:SmashPoint}
+    legal-name: ${STORE_LEGAL_NAME:SmashPoint Sports Private Limited}
+    support-email: ${STORE_SUPPORT_EMAIL:support@nexsphereinn.com}
+    support-phone: "${STORE_SUPPORT_PHONE:+91-9971632893}"
+    whatsapp-number: "${STORE_WHATSAPP_NUMBER:+91-9971632893}"
+    address-line1: "${STORE_ADDRESS_LINE1:42, Court Road, Indiranagar}"
+    address-line2: "${STORE_ADDRESS_LINE2:Near Stadium Metro}"
+    city: "${STORE_CITY:Bengaluru}"
+    state: "${STORE_STATE:Karnataka}"
+    pincode: "${STORE_PINCODE:560038}"
+    country: "${STORE_COUNTRY:India}"
+    gstin: "${STORE_GSTIN:29ABCDE1234F1Z5}"
+    pan: "${STORE_PAN:ABCDE1234F}"
+    cin: "${STORE_CIN:U36900KA2024PTC000000}"
+    grievance-officer-name: "${STORE_GRIEVANCE_OFFICER_NAME:Mr. Sanjay Ambatkar}"
+    grievance-officer-email: "${STORE_GRIEVANCE_OFFICER_EMAIL:sanjay.ambatkar@nexsphereinn.com}"
+    grievance-officer-phone: "${STORE_GRIEVANCE_OFFICER_PHONE:+91-9971632893}"
+    grievance-officer-address: "${STORE_GRIEVANCE_OFFICER_ADDRESS:Kharadi, Pune}"
+    nch-url: "${STORE_NCH_URL:https://consumerhelpline.gov.in/}"
+    currency: ${STORE_CURRENCY:INR}
+    free-shipping-threshold: ${STORE_FREE_SHIPPING_THRESHOLD:149900}
+    standard-shipping-fee: ${STORE_STANDARD_SHIPPING_FEE:7900}
+    cod-fee: ${STORE_COD_FEE:4900}
+    cod-order-limit: ${STORE_COD_ORDER_LIMIT:2000000}
+    min-order-value: ${STORE_MIN_ORDER_VALUE:0}
+    default-return-window-days: ${STORE_DEFAULT_RETURN_WINDOW_DAYS:7}
+    low-stock-threshold: ${STORE_LOW_STOCK_THRESHOLD:5}
+    tax-inclusive: ${STORE_TAX_INCLUSIVE:true}
+    invoice-prefix: "${STORE_INVOICE_PREFIX:SP/INV}"
+    order-prefix: ${STORE_ORDER_PREFIX:SP}
+    dark-pattern-audit-year: ${STORE_DARK_PATTERN_AUDIT_YEAR:2026}
+    policy-effective-date: "${STORE_POLICY_EFFECTIVE_DATE:1 January 2027}"
+    privacy-email: ${STORE_PRIVACY_EMAIL:privacy@smashpoint.in}
+    minimum-age: ${STORE_MINIMUM_AGE:18}
+
+logging:
+  level:
+    root: INFO
+    com.smashpoint: INFO
+    org.springframework.security: WARN

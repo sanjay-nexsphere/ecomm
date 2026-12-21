@@ -1,0 +1,169 @@
+server:
+  port: 8080
+  # Honour X-Forwarded-* headers from nginx so redirects/links use the public HTTPS origin.
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: smashpoint-api
+  datasource:
+    url: jdbc:mysql://localhost:3306/ecommerce
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 200MB
+  mvc:
+    problemdetails:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:8081}
+  jwt:
+    secret: ${JWT_SECRET:357638792F423F4428472B4B6250655368566D597133743677397A2443264629}
+    expiry-hours: ${JWT_EXPIRY_HOURS:168}
+  otp:
+    expose-code: ${OTP_EXPOSE_CODE:true}
+    ttl-minutes: 10
+    resend-seconds: 60
+  cors:
+    allowed-origins:
+      - http://localhost:8081
+      - http://localhost:19006
+      - http://localhost:3000
+      - http://localhost:8080
+  payment:
+    provider: mock
+    reservation-minutes: 15
+    mock-auto-capture-seconds: 0
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    api-base: ${RAZORPAY_API_BASE:https://api.razorpay.com/v1}
+  storage:
+    # s3     - AWS S3 (or S3-compatible MinIO/R2 via STORAGE_ENDPOINT)
+    # oracle - native Oracle Cloud Infrastructure Object Storage (OCI Java SDK)
+    # STORAGE_PROVIDER is required; local disk storage is not supported.
+    provider: ${STORAGE_PROVIDER:}
+    # Public CDN base that fronts the bucket, e.g. https://cdn.smashpoint.in
+    cdn-url: ${STORAGE_CDN_URL:}
+    bucket: ${STORAGE_BUCKET:}
+    # S3 defaults to ap-south-1. For Oracle use an OCI region id (e.g. ap-mumbai-1);
+    # leave blank to read the region from the OCI config file or instance metadata.
+    region: ${STORAGE_REGION:}
+    # Optional endpoint override for S3-compatible services (MinIO/R2) or custom OCI endpoints.
+    endpoint: ${STORAGE_ENDPOINT:}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    key-prefix: ${STORAGE_KEY_PREFIX:products}
+    path-style-access: ${STORAGE_PATH_STYLE:false}
+    # Oracle Object Storage namespace; fetched via the API when blank.
+    namespace: ${STORAGE_ORACLE_NAMESPACE:}
+    # Oracle auth mode: config_file (~/.oci/config API key), simple (inline key values)
+    # or instance_principals (OCI compute instance dynamic group).
+    oracle-auth: ${STORAGE_ORACLE_AUTH:config_file}
+    oracle-config-file: ${STORAGE_ORACLE_CONFIG_FILE:}
+    oracle-profile: ${STORAGE_ORACLE_PROFILE:DEFAULT}
+    oracle-passphrase: ${STORAGE_ORACLE_PASSPHRASE:}
+    oracle-tenancy-ocid: ${STORAGE_ORACLE_TENANCY_OCID:}
+    oracle-user-ocid: ${STORAGE_ORACLE_USER_OCID:}
+    oracle-fingerprint: ${STORAGE_ORACLE_FINGERPRINT:}
+    oracle-private-key-path: ${STORAGE_ORACLE_PRIVATE_KEY_PATH:}
+    oracle-private-key: ${STORAGE_ORACLE_PRIVATE_KEY:}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  mail:
+    # Real email delivery uses SMTP when enabled with a non-blank host.
+    # Leave MAIL_HOST blank locally to log rendered HTML emails to the console instead.
+    enabled: ${MAIL_ENABLED:true}
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:no-reply@smashpoint.in}
+    from-name: ${MAIL_FROM_NAME:SmashPoint}
+    starttls: ${MAIL_STARTTLS:true}
+    ssl: ${MAIL_SSL:false}
+    timeout-ms: ${MAIL_TIMEOUT_MS:10000}
+  legal:
+    entity-name: SmashPoint Sports Private Limited
+    grievance-officer: Mr. Sanjay Ambatkar
+    grievance-email: sanjay.ambatkar@nexsphereinn.com
+    grievance-phone: +91-9971632893
+  store-settings:
+    store-name: SmashPoint
+    legal-name: SmashPoint Sports Private Limited
+    support-email: support@nexsphereinn.com
+    support-phone: "+91-9971632893"
+    whatsapp-number: "+91-9971632893"
+    address-line1: "42, Court Road, Indiranagar"
+    address-line2: Near Stadium Metro
+    city: Bengaluru
+    state: Karnataka
+    pincode: "560038"
+    country: India
+    gstin: "29ABCDE1234F1Z5"
+    pan: ABCDE1234F
+    cin: U36900KA2024PTC000000
+    grievance-officer-name: Mr. Sanjay Ambatkar
+    grievance-officer-email: sanjay.ambatkar@nexsphereinn.com
+    grievance-officer-phone: "+91-9971632893"
+    grievance-officer-address: "Kharadi, Pune"
+    nch-url: https://consumerhelpline.gov.in/
+    currency: INR
+    free-shipping-threshold: 149900
+    standard-shipping-fee: 7900
+    cod-fee: 4900
+    cod-order-limit: 2000000
+    min-order-value: 0
+    default-return-window-days: 7
+    low-stock-threshold: 5
+    tax-inclusive: true
+    invoice-prefix: "SP/INV"
+    order-prefix: SP
+    dark-pattern-audit-year: 2026
+    policy-effective-date: "1 January 2027"
+    privacy-email: privacy@smashpoint.in
+    minimum-age: 18
+
+logging:
+  level:
+    root: INFO
+    com.smashpoint: INFO
+    org.springframework.security: WARN
